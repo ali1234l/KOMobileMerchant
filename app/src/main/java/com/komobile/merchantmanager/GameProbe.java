@@ -9,12 +9,13 @@ import android.content.SharedPreferences;
 
 public class GameProbe extends AccessibilityService {
  static volatile GameProbe instance;
+ AutoEngine auto;
  private final Handler h = new Handler(Looper.getMainLooper());
  private static final String[] LABELS={"Slave Merchant","Go To My Merchant","Close My Slave Merchant","Take All Back"};
- @Override protected void onServiceConnected(){instance=this;}
+ @Override protected void onServiceConnected(){instance=this;auto=new AutoEngine(this);}
  @Override public void onAccessibilityEvent(AccessibilityEvent e){}
  @Override public void onInterrupt(){}
- @Override public void onDestroy(){instance=null; h.removeCallbacksAndMessages(null); super.onDestroy();}
+ @Override public void onDestroy(){instance=null;if(auto!=null)auto.close(); h.removeCallbacksAndMessages(null); super.onDestroy();}
  public void probe(){
   h.postDelayed(()->{
    SharedPreferences p=getSharedPreferences("manager",MODE_PRIVATE);

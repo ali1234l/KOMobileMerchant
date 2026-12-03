@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
   label("Eşya ve birim fiyat (her satır: eşya=fiyat)");prices=edit("Örnek eşya=1000000",prefs.getString("prices",""),true);
   label("Süre bilinmiyorsa kontrol aralığı (saat)");hours=edit("10",prefs.getString("hours","10"),false);hours.setInputType(InputType.TYPE_CLASS_NUMBER);
   button("Ayarları kaydet",()->{if(save())show("Kaydedildi.");});
+  button("OTOMATİK MOD / kalibrasyon",()->startActivity(new Intent(this,AutoActivity.class)));
   title("Hesap sırası");status=label("");step=label("");render();
   button("Aktif pazar akışını başlat",()->start(true));
   button("Süresi dolmuş pazar akışını başlat",()->start(false));
