@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -18,7 +18,28 @@ jobs:
         with:
           gradle-version: '8.7'
       - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
+          mkdir -p "$SDK"
+          MANAGER="$(command -v sdkmanager || true)"
+          if [ -z "$MANAGER" ]; then
+            MANAGER="$(find "$SDK" -path '*/bin/sdkmanager' -type f -print -quit)"
+          fi
+          if [ -z "$MANAGER" ]; then
+            curl -fsSL --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o "$RUNNER_TEMP/android-tools.zip"
+            unzip -q "$RUNNER_TEMP/android-tools.zip" -d "$RUNNER_TEMP/android-tools"
+            mkdir -p "$SDK/cmdline-tools"
+            mv "$RUNNER_TEMP/android-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+            MANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          set +o pipefail
+          yes | "$MANAGER" --sdk_root="$SDK" --licenses
+          set -o pipefail
+          "$MANAGER" --sdk_root="$SDK" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
       - name: Build APK
         run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
