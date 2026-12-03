@@ -143,6 +143,16 @@ public class AutoEngine {
   Bitmap crop=Bitmap.createBitmap(b,l,t,r-l,d-t),small=Bitmap.createScaledBitmap(crop,12,12,true);int[] a=new int[144];small.getPixels(a,0,12,0,0,12,12);if(small!=crop)small.recycle();if(crop!=b)crop.recycle();return a;
  }
  static double diff(int[] a,int[] b){long sum=0;for(int i=0;i<a.length;i++)sum+=Math.abs(Color.red(a[i])-Color.red(b[i]))+Math.abs(Color.green(a[i])-Color.green(b[i]))+Math.abs(Color.blue(a[i])-Color.blue(b[i]));return sum/(a.length*3.0);}
+ void captureForSetup(String packageName){
+  if(running)return;running=true;pkg=packageName;status("12 saniye içinde satış ekranını aç");
+  worker.execute(()->{try{pause(12000);game();try(Frame f=frame()){
+    String t=f.text.getText().toLowerCase(Locale.ROOT);
+    if(!t.contains("slave merchant")||!t.contains("cancel"))throw new Exception("Slave Merchant satış ekranı doğrulanamadı; tekrar dene");
+    Bitmap copy=f.bitmap.copy(Bitmap.Config.ARGB_8888,false);
+    if(copy==null)throw new Exception("Görüntü kopyalanamadı");
+    SimpleActivity.replaceSnapshot(copy,packageName);status("Satış ekranı yakalandı. Eşyaları seç.");
+   }}catch(Exception e){status("Ekran testi: "+e.getMessage());}finally{running=false;}});
+ }
  void enroll(String packageName,String name,double x,double y,double w,double h){if(running)return;running=true;pkg=packageName;worker.execute(()->{try{status("8 saniye içinde eşya ekranına geç");pause(8000);game();Bitmap b=capture();try{int[] a=signature(b,x,y,w,h);JSONArray ar=new JSONArray();for(int v:a)ar.put(v);service.getSharedPreferences("manager",0).edit().putString("icon:"+name,ar.toString()).apply();status("Eşya örneği kaydedildi: "+name);}finally{b.recycle();}}catch(Exception e){status("Örnek alınamadı: "+e.getMessage());}finally{running=false;}});}
  void sell(JSONObject o)throws Exception{
   if(origin==null)throw new Exception("Başlangıç konumu yok");double[] now=pos();if(Math.hypot(now[0]-origin[0],now[1]-origin[1])*cfg.getDouble("metersPerUnit")>10)throw new Exception("Satış yeri 10 m dışında");waitText(o.getString("guard"),10);JSONArray g=o.getJSONArray("grid");double x=g.getDouble(0),y=g.getDouble(1),dx=g.getDouble(2),dy=g.getDouble(3),w=g.getDouble(6),h=g.getDouble(7);int cols=g.getInt(4),rows=g.getInt(5);if(cols<1||rows<1||cols*rows>60)throw new Exception("Envanter ızgarası geçersiz");
