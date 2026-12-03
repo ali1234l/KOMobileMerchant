@@ -49,6 +49,7 @@ public class AutoEngine {
     status("Hesap "+(i+1)+": çıkış");run(exit);
     forceStop();
    }
+   if(ids.size()==1)service.getSharedPreferences("manager",0).edit().putString("trialOk",pkg+"|"+cfg.toString()+"|"+prices.toString()).apply();
    status("Tüm hesaplar tamamlandı");
   }catch(Exception e){status(running?"Durdu: "+(e.getMessage()==null?e.getClass().getSimpleName():e.getMessage()):"Durduruldu");}
   finally{running=false;secret=null;id=null;main.post(()->hideStop());}});
